@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rota do Coração — Japa & Pequena</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@300;400;600;700&display=swap');
+
+:root{
+  --bg: #14101c;
+  --panel: #1f1826;
+  --ink: #f4ece0;
+  --gold: #cf9a4c;
+  --blush: #e8b8bb;
+  --dim: rgba(244,236,224,0.55);
+  --accent: #8a5560;
+  --scene-a: #2c1930;
+  --scene-b: #2c1930;
+}
+*{ margin:0; padding:0; box-sizing:border-box; }
+html,body{ height:100%; }
+body{
+  background: var(--bg);
+  color: var(--ink);
+  font-family:'Manrope', sans-serif;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+.serif{ font-family:'Cormorant Garamond', serif; }
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:0.01ms !important; transition-duration:0.01ms !important; }
+}
+
+/* ============ STAGE ============ */
+#app{
+  width:100%;
+  max-width: 780px;
+  height:100vh;
+  max-height: 900px;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  background: var(--scene-a);
+  transition: background 1.1s ease;
+  overflow:hidden;
+}
+
+/* scene backdrops */
+#app.scene-title{ background: radial-gradient(ellipse at 50% 20%, #3a2440, #14101c 70%); }
+#app.scene-mall{ background: linear-gradient(160deg,#3b2a1f,#20171a 75%); }
+#app.scene-cinema{ background: linear-gradient(160deg,#12172a,#0b0d16 80%); }
+#app.scene-sushi{ background: linear-gradient(160deg,#173430,#101c22 80%); }
+#app.scene-banter{ background: linear-gradient(160deg,#2a1730,#171022 80%); }
+#app.scene-rain{ background: linear-gradient(160deg,#1b2433,#10151f 80%); }
+#app.scene-final{ background: radial-gradient(ellipse at 50% 30%, #3a2b14, #14101c 75%); }
+
+.backdrop-icon{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size: 9rem;
+  opacity:0.06;
+  pointer-events:none;
+  user-select:none;
+}
+
+/* rain overlay */
+.rain-layer{ position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity 0.8s ease; }
+.rain-layer.on{ opacity:1; }
+
+/* ============ PROGRESS STRIP ============ */
+.progress-strip{
+  display:flex;
+  gap:0.4rem;
+  padding: 1rem 1.2rem 0.6rem;
+  position:relative;
+  z-index:2;
+}
+.progress-frame{
+  flex:1;
+  height:5px;
+  border-radius: 4px;
+  background: rgba(244,236,224,0.14);
+  overflow:hidden;
+}
+.progress-frame .fill{
+  height:100%;
+  width:0%;
+  background: var(--gold);
+  transition: width 0.6s ease;
+}
+.progress-labels{
+  display:flex;
+  justify-content:space-between;
+  padding: 0 1.2rem;
+  font-size:0.6rem;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color: var(--dim);
+  position:relative; z-index:2;
+}
+
+/* ============ TITLE SCREEN ============ */
+.title-screen{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding: 2rem;
+  position:relative; z-index:2;
+  gap: 1.2rem;
+}
+.title-screen .eyebrow{
+  font-size:0.68rem; letter-spacing:0.3em; text-transform:uppercase; color:var(--gold);
+}
+.title-screen h1{
+  font-size: clamp(2.2rem, 8vw, 3.4rem);
+  font-weight:600;
+  line-height:1.1;
+}
+.title-screen h1 em{ font-style:italic; color:var(--blush); }
+.title-screen p{
+  max-width: 26rem;
+  color: var(--dim);
+  font-size:0.98rem;
+  line-height:1.6;
+  font-weight:300;
+}
+.badge-row{
+  display:flex; gap:0.7rem; margin-top:0.4rem; flex-wrap:wrap; justify-content:center;
+}
+.badge{
+  border:1px solid rgba(207,154,76,0.4);
+  color: var(--gold);
+  font-size:0.7rem;
+  letter-spacing:0.08em;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+}
+
+/* ============ VN STAGE (dialogue view) ============ */
+.vn-stage{
+  flex:1;
+  position:relative;
+  z-index:2;
+  display: none;
+  flex-direction:column;
+  justify-content:flex-end;
+  padding: 1rem;
+}
+.vn-stage.active{ display:flex; }
+
+.chapter-tag{
+  align-self:flex-start;
+  font-size:0.65rem;
+  letter-spacing:0.25em;
+  text-transform:uppercase;
+  color: var(--gold);
+  background: rgba(20,16,28,0.55);
+  border: 1px solid rgba(207,154,76,0.3);
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  margin-bottom:auto;
+}
+
+.dialogue-box{
+  background: rgba(20,16,28,0.82);
+  border: 1px solid rgba(207,154,76,0.25);
+  border-radius: 18px;
+  padding: 1.4rem 1.5rem;
+  backdrop-filter: blur(6px);
+  min-height: 9rem;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  cursor:pointer;
+  animation: riseIn 0.5s ease;
+}
+@keyframes riseIn{ from{ opacity:0; transform:translateY(14px);} to{opacity:1; transform:translateY(0);} }
+
+.speaker{
+  font-family:'Cormorant Garamond', serif;
+  font-weight:600;
+  font-size:1.15rem;
+  color: var(--blush);
+  margin-bottom:0.5rem;
+}
+.speaker.narrator{ color: var(--gold); font-style:italic; font-weight:500; }
+
+.line-text{
+  font-size: 1.02rem;
+  line-height:1.6;
+  color: var(--ink);
+  font-weight:300;
+}
+.advance-cue{
+  align-self:flex-end;
+  font-size:0.68rem;
+  letter-spacing:0.15em;
+  text-transform:uppercase;
+  color: var(--dim);
+  margin-top:0.6rem;
+  animation: pulseCue 1.6s ease-in-out infinite;
+}
+@keyframes pulseCue{ 0%,100%{opacity:0.4;} 50%{opacity:1;} }
+
+/* choices */
+.choice-box{
+  display:flex;
+  flex-direction:column;
+  gap:0.6rem;
+}
+.choice-prompt{
+  font-family:'Cormorant Garamond', serif;
+  font-style:italic;
+  font-size:1.15rem;
+  color: var(--ink);
+  margin-bottom:0.3rem;
+}
+.choice-btn{
+  text-align:left;
+  background: rgba(244,236,224,0.05);
+  border: 1px solid rgba(207,154,76,0.35);
+  color: var(--ink);
+  padding: 0.85rem 1.1rem;
+  border-radius: 12px;
+  font-family:'Manrope', sans-serif;
+  font-size:0.92rem;
+  cursor:pointer;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
+}
+.choice-btn:hover{ background: rgba(207,154,76,0.15); border-color: var(--gold); transform: translateX(2px); }
+.choice-btn:focus-visible{ outline: 2px solid var(--blush); outline-offset:2px; }
+
+/* teasing overlay for "wrong" answers */
+.tease-overlay{
+  position:absolute; inset:0;
+  background: rgba(10,7,14,0.86);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding: 2rem;
+  z-index:5;
+  text-align:center;
+}
+.tease-overlay.show{ display:flex; animation: fadeIn 0.25s ease; }
+@keyframes fadeIn{ from{opacity:0;} to{opacity:1;} }
+.tease-card{
+  max-width: 26rem;
+  display:flex;
+  flex-direction:column;
+  gap:1.1rem;
+  align-items:center;
+}
+.tease-card .big{
+  font-family:'Cormorant Garamond', serif;
+  font-style:italic;
+  font-size: 1.7rem;
+  color: var(--blush);
+}
+.tease-card p{
+  font-size:1rem;
+  color: var(--ink);
+  font-weight:300;
+  line-height:1.6;
+}
+.retry-btn{
+  padding: 0.75rem 1.8rem;
+  border-radius:999px;
+  border:1px solid var(--gold);
+  background: var(--gold);
+  color: #201509;
+  font-weight:600;
+  font-size:0.85rem;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  cursor:pointer;
+}
+
+/* ============ FINAL REVEAL ============ */
+.reveal-screen{
+  flex:1;
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:2rem;
+  gap:1.2rem;
+  position:relative; z-index:2;
+}
+.reveal-screen.active{ display:flex; }
+.reveal-screen .gift{
+  font-size:3.6rem;
+}
+.reveal-screen h2{
+  font-family:'Cormorant Garamond', serif;
+  font-size: clamp(1.8rem, 6vw, 2.6rem);
+  font-weight:600;
+}
+.reveal-screen h2 em{ color:var(--blush); font-style:italic; }
+.reveal-screen p{
+  max-width: 26rem;
+  color: var(--dim);
+  font-size:0.98rem;
+  line-height:1.65;
+}
+.copy-btn{
+  margin-top:0.6rem;
+  padding: 0.9rem 1.8rem;
+  border-radius:999px;
+  border:1px solid var(--gold);
+  background:transparent;
+  color:var(--gold);
+  font-size:0.85rem;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+.copy-btn:hover{ background:var(--gold); color:#201509; }
+.copy-note{
+  font-size:0.75rem;
+  color: var(--dim);
+  opacity:0;
+  transition: opacity 0.4s ease;
+}
+.copy-note.show{ opacity:1; }
+
+.start-btn{
+  padding: 0.95rem 2.2rem;
+  border-radius:999px;
+  border:1px solid var(--gold);
+  background: var(--gold);
+  color:#201509;
+  font-weight:600;
+  font-size:0.9rem;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  cursor:pointer;
+  margin-top:0.6rem;
+}
+</style>
+</head>
+<body>
+
+<div id="app" class="scene-title">
+  <div class="backdrop-icon" id="backdrop-icon">💌</div>
+  <div class="rain-layer" id="rain-layer"></div>
+
+  <div class="progress-strip" id="progress-strip" style="display:none;">
+    <div class="progress-frame"><div class="fill" id="f0"></div></div>
+    <div class="progress-frame"><div class="fill" id="f1"></div></div>
+    <div class="progress-frame"><div class="fill" id="f2"></div></div>
+    <div class="progress-frame"><div class="fill" id="f3"></div></div>
+    <div class="progress-frame"><div class="fill" id="f4"></div></div>
+  </div>
+  <div class="progress-labels" id="progress-labels" style="display:none;">
+    <span>Shopping</span><span>Sushi</span><span>Fresco</span><span>Chuva</span><span>???</span>
+  </div>
+
+  <div class="title-screen" id="title-screen">
+    <div class="eyebrow">um mini game de duas pessoas só</div>
+    <h1>Rota do <em>Coração</em></h1>
+    <p>Quatro cenas reais, algumas escolhas, uma implicância ou outra no meio do caminho... e uma surpresa esperando lá no final.</p>
+    <button class="start-btn" id="start-btn">começar nossa história</button>
+  </div>
+
+  <div class="vn-stage" id="vn-stage">
+    <div class="chapter-tag" id="chapter-tag">Capítulo 1</div>
+    <div class="dialogue-box" id="dialogue-box">
+      <div>
+        <div class="speaker" id="speaker"></div>
+        <div class="line-text" id="line-text"></div>
+      </div>
+      <div class="advance-cue" id="advance-cue">toque para continuar ▸</div>
+    </div>
+  </div>
+
+  <div class="tease-overlay" id="tease-overlay">
+    <div class="tease-card">
+      <div class="big" id="tease-text"></div>
+      <p>Calma, essa é só zoeira. Tenta de novo. 😉</p>
+      <button class="retry-btn" id="retry-btn">tentar de novo</button>
+    </div>
+  </div>
+
+  <div class="reveal-screen" id="reveal-screen">
+    <div class="gift">🎁</div>
+    <h2>Prepare-se, <em>Pequena</em>.</h2>
+    <p id="reveal-text"></p>
+    <a class="copy-btn" id="whatsapp-btn" href="#" target="_blank" rel="noopener" style="text-decoration:none; display:inline-block;">mandar confirmação pelo whatsapp</a>
+    <button class="copy-btn" id="copy-btn">ou copiar recado pro Japa</button>
+    <div class="copy-note" id="copy-note">copiado! agora é só colar e mandar pra ele 💌</div>
+  </div>
+</div>
+
+<script>
+// ===================== DATA =====================
+const chapters = [
+  {
+    id: 'mall',
+    tag: 'Capítulo 1 — Praça de alimentação',
+    scene: 'scene-mall',
+    icon: '🛍️',
+    beats: [
+      { type:'line', speaker:'narrador', text:'20 de julho de 2022. Vocês tinham combinado de se encontrar na praça de alimentação do shopping — mas era a primeira vez, cara a cara, sem nunca ter se visto antes na vida.' },
+      { type:'line', speaker:'Japa', text:'Oi... é você, né? (por dentro, um turbilhão. Por fora, fingindo estar tranquilo.)' },
+      { type:'line', speaker:'narrador', text:'Blusa de gola alta azul, calça jeans, sandália Nike — e nem imaginava que aquele encontro marcado viraria isso tudo. Vocês decidem ir ao cinema.' },
+      { type:'choice',
+        prompt: 'Na bilheteria, o Japa pega a carteira pra pagar seu ingresso. O que você faz?',
+        options: [
+          { text:'Deixa ele pagar, todo educada', correct:false, tease:'ERROU, BRUACA! Você brigou até pra pagar o SEU ingresso, lembra? 😆' },
+          { text:'Insiste e não deixa ele pagar o seu', correct:true }
+        ]
+      },
+      { type:'line', speaker:'narrador', text:'Sala escura, filme começando. O Japa (alias Cabeça) fica tão nervoso que nem consegue prestar atenção na tela.' },
+      { type:'line', speaker:'Japa', text:'(respira, cabeça, respira...)' },
+      { type:'line', speaker:'narrador', text:'No meio do filme, ele arrisca e pega na sua mão. Vocês ficam ali, quietinhos, até o filme acabar.' },
+      { type:'choice',
+        prompt: 'Todo mundo já saiu da sala. O que rola?',
+        options: [
+          { text:'Só um "até mais" sem graça', correct:false, tease:'ERROU! Rolou um beijo — e foi o melhor da vida dele até hoje. 😳' },
+          { text:'O primeiro beijo de vocês', correct:true }
+        ]
+      },
+      { type:'line', speaker:'narrador', text:'Saem da sala flutuando, vão pro BK — só ele comeu, você nem tava com fome. E, do nada, apareceram umas amigas suas ali no shopping (justo agora?!).' },
+      { type:'line', speaker:'narrador', text:'No fim ele te leva até o Uber. Rolou só 1 beijo de despedida, porque o Cabeça tava morrendo de vergonha.' }
+    ]
+  },
+  {
+    id: 'sushi',
+    tag: 'Capítulo 2 — O pior rodízio da história',
+    scene: 'scene-sushi',
+    icon: '🍣',
+    beats: [
+      { type:'line', speaker:'narrador', text:'Segundo dia dos namorados. Vocês foram comemorar num rodízio de sushi. Só que...' },
+      { type:'line', speaker:'Japa', text:'Isso aqui... isso é peixe mesmo?' },
+      { type:'line', speaker:'narrador', text:'Uma peça pior que a outra. Frias, esquisitas, parecendo que já tinham passado por ali antes. Vocês seguram o riso e o enjoo ao mesmo tempo.' },
+      { type:'choice',
+        prompt: 'Chega mais uma peça de sushi gelado suspeito. O que você faz?',
+        options: [
+          { text:'Diz que "tá ótimo", só de educada', correct:false, tease:'ERROU, mentirosa! Vocês dois quase vomitaram juntos e sabiam que era horrível! 🤢😂' },
+          { text:'Ri e quase passa mal junto com ele', correct:true }
+        ]
+      },
+      { type:'line', speaker:'narrador', text:'Foi, sem dúvida, o pior rodízio de sushi da história — e uma das risadas mais boas da vida de vocês dois.' }
+    ]
+  },
+  {
+    id: 'banter',
+    tag: 'Capítulo 3 — A implicância sem fim',
+    scene: 'scene-banter',
+    icon: '😤',
+    beats: [
+      { type:'line', speaker:'narrador', text:'Uma discussão clássica, que já rolou umas mil vezes e nunca tem vencedor.' },
+      { type:'line', speaker:'Japa', text:'Bruaca, você é MUITO fresca, sabia?' },
+      { type:'choice',
+        prompt:'Sua resposta:',
+        options: [
+          { text:'"Fresco é você, Cabeça!"', correct:true },
+          { text:'"Eu não sou nada fresca!"', correct:true }
+        ]
+      },
+      { type:'line', speaker:'Japa', text:'Mentira sua. Eu sou super tranquilo. Você que é fresca demais — e ENROLADA, ainda por cima.' },
+      { type:'line', speaker:'narrador', text:'(Esse papo nunca tem resultado. Nunca vai ter. E tudo bem assim.)' },
+      { type:'line', speaker:'narrador', text:'Na hora de dormir, a implicância só muda de assunto.' },
+      { type:'line', speaker:'Japa', text:'Bruaca, você dorme super tarde e ainda quer acordar cedinho igual gente normal. Não dá!' },
+      { type:'choice',
+        prompt:'O que o Japa vive falando pra você?',
+        options: [
+          { text:'Que você tem que acordar mais tarde', correct:false, tease:'ERROU, cabeça-dura! Ele fala pra você DORMIR mais cedo, não acordar mais tarde! 😴' },
+          { text:'Que você tem que dormir mais cedo', correct:true }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'rain',
+    tag: 'Capítulo 4 — A correria na chuva',
+    scene: 'scene-rain',
+    icon: '🌧️',
+    beats: [
+      { type:'line', speaker:'narrador', text:'Depois de sair pra comer, vocês foram dar uma volta perto de onde você morava. Do nada, começou a chover.' },
+      { type:'choice',
+        prompt:'O que você faz?',
+        options: [
+          { text:'Fica andando numa boa, sem se importar', correct:false, tease:'ERROU! Você surtou e saiu CORRENDO que nem doida — foi a cena mais engraçada da vida dele! 🤣' },
+          { text:'Sai correndo, toda desengonçada', correct:true }
+        ]
+      },
+      { type:'line', speaker:'narrador', text:'Você corre daquele jeito engraçado. O Japa começa a rir de você. Você manda ele parar de rir.' },
+      { type:'line', speaker:'Japa', text:'Não! Continua correndo, bruaca! 😂' },
+      { type:'line', speaker:'narrador', text:'Os dois riem igual doidos, no meio da chuva, sem nem se importar de estar se molhando todo.' }
+    ]
+  },
+  {
+    id: 'final',
+    tag: 'Capítulo Final — ???',
+    scene: 'scene-final',
+    icon: '🎁',
+    beats: [
+      { type:'line', speaker:'narrador', text:'E assim, dia após dia, vocês foram escrevendo essa história boba e perfeita, do jeito de vocês.' },
+      { type:'line', speaker:'Japa', text:'Pequena, antes de qualquer coisa, preciso te falar uma coisa: eu te amo. Amo do jeito real, do dia a dia — as implicâncias bobas, as risadas sem motivo, você dormindo tarde, eu reclamando disso, e ainda assim escolhendo você todo santo dia desde aquele 20 de julho.' },
+      { type:'line', speaker:'Japa', text:'E tem uma saída misteriosa E um presente misterioso te esperando. Só depende de uma resposta sua.' },
+      { type:'choice',
+        prompt:'Você aceita a surpresa?',
+        options: [
+          { text:'Deixa eu pensar, enrolando um pouco...', correct:false, tease:'Ow, bruaca enrolada, para de enrolar! 😆 Vai, decide logo.' },
+          { text:'Sim, aceito! 💕', correct:true }
+        ]
+      }
+    ]
+  }
+];
+
+// ===================== STATE =====================
+let chapterIndex = 0;
+let beatIndex = 0;
+
+const app = document.getElementById('app');
+const titleScreen = document.getElementById('title-screen');
+const vnStage = document.getElementById('vn-stage');
+const revealScreen = document.getElementById('reveal-screen');
+const chapterTag = document.getElementById('chapter-tag');
+const dialogueBox = document.getElementById('dialogue-box');
+const speakerEl = document.getElementById('speaker');
+const lineTextEl = document.getElementById('line-text');
+const advanceCue = document.getElementById('advance-cue');
+const teaseOverlay = document.getElementById('tease-overlay');
+const teaseText = document.getElementById('tease-text');
+const retryBtn = document.getElementById('retry-btn');
+const backdropIcon = document.getElementById('backdrop-icon');
+const rainLayer = document.getElementById('rain-layer');
+const progressStrip = document.getElementById('progress-strip');
+const progressLabels = document.getElementById('progress-labels');
+
+const fills = [0,1,2,3,4].map(i=>document.getElementById('f'+i));
+
+let pendingChoiceBeat = null;
+
+function setScene(chapter){
+  app.className = chapter.scene;
+  backdropIcon.textContent = chapter.icon;
+  rainLayer.classList.toggle('on', chapter.id === 'rain');
+}
+
+function updateProgress(){
+  fills.forEach((f,i)=>{
+    f.style.width = i < chapterIndex ? '100%' : (i===chapterIndex ? '35%' : '0%');
+  });
+}
+
+function startGame(){
+  titleScreen.style.display = 'none';
+  progressStrip.style.display = 'flex';
+  progressLabels.style.display = 'flex';
+  vnStage.classList.add('active');
+  chapterIndex = 0; beatIndex = 0;
+  loadChapter();
+}
+
+function loadChapter(){
+  const chapter = chapters[chapterIndex];
+  setScene(chapter);
+  chapterTag.textContent = chapter.tag;
+  updateProgress();
+  renderBeat();
+}
+
+function renderBeat(){
+  const chapter = chapters[chapterIndex];
+  const beat = chapter.beats[beatIndex];
+
+  if(!beat){
+    // chapter done -> next chapter or final reveal
+    chapterIndex++;
+    if(chapterIndex >= chapters.length){
+      showReveal();
+      return;
+    }
+    beatIndex = 0;
+    loadChapter();
+    return;
+  }
+
+  if(beat.type === 'line'){
+    speakerEl.textContent = beat.speaker === 'narrador' ? 'Narração' : beat.speaker;
+    speakerEl.className = beat.speaker === 'narrador' ? 'speaker narrator' : 'speaker';
+    lineTextEl.textContent = beat.text;
+    advanceCue.style.display = 'block';
+    renderChoiceUI(false);
+  } else if(beat.type === 'choice'){
+    advanceCue.style.display = 'none';
+    speakerEl.textContent = '';
+    lineTextEl.textContent = '';
+    renderChoiceUI(true, beat);
+  }
+}
+
+function renderChoiceUI(isChoice, beat){
+  let existing = dialogueBox.querySelector('.choice-box');
+  if(existing) existing.remove();
+
+  if(isChoice){
+    const box = document.createElement('div');
+    box.className = 'choice-box';
+    const prompt = document.createElement('div');
+    prompt.className = 'choice-prompt';
+    prompt.textContent = beat.prompt;
+    box.appendChild(prompt);
+
+    beat.options.forEach(opt=>{
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.textContent = opt.text;
+      btn.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        if(opt.correct){
+          beatIndex++;
+          renderBeat();
+        }else{
+          showTease(opt.tease);
+        }
+      });
+      box.appendChild(btn);
+    });
+    dialogueBox.appendChild(box);
+  }
+}
+
+function showTease(text){
+  teaseText.textContent = text;
+  teaseOverlay.classList.add('show');
+}
+retryBtn.addEventListener('click', ()=>{
+  teaseOverlay.classList.remove('show');
+});
+
+dialogueBox.addEventListener('click', ()=>{
+  const chapter = chapters[chapterIndex];
+  const beat = chapter.beats[beatIndex];
+  if(beat && beat.type === 'line'){
+    beatIndex++;
+    renderBeat();
+  }
+});
+
+function showReveal(){
+  vnStage.classList.remove('active');
+  progressStrip.style.display = 'none';
+  progressLabels.style.display = 'none';
+  app.className = 'scene-final';
+  backdropIcon.textContent = '🎁';
+  revealScreen.classList.add('active');
+  document.getElementById('reveal-text').textContent =
+    'Guarda essa resposta com carinho: em breve vai chegar uma saída e um presente — e os dois vão continuar sendo surpresa até acontecerem de verdade. Toque no botão abaixo pra escolher o Japa no WhatsApp e mandar a confirmação direto pra ele. 😏';
+}
+
+document.getElementById('start-btn').addEventListener('click', startGame);
+
+const WHATSAPP_MESSAGE = 'Aceito minha surpresa misteriosa, Japa! 💕';
+document.getElementById('whatsapp-btn').href =
+  'https://wa.me/?text=' + encodeURIComponent(WHATSAPP_MESSAGE);
+
+document.getElementById('copy-btn').addEventListener('click', async ()=>{
+  const msg = WHATSAPP_MESSAGE;
+  const note = document.getElementById('copy-note');
+  try{
+    await navigator.clipboard.writeText(msg);
+  }catch(e){
+    // fallback
+    const ta = document.createElement('textarea');
+    ta.value = msg;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
+  note.classList.add('show');
+});
+
+// ===================== rain particles =====================
+(function(){
+  const layer = document.getElementById('rain-layer');
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(prefersReduced) return;
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('width','100%');
+  svg.setAttribute('height','100%');
+  svg.style.position='absolute'; svg.style.inset='0';
+  layer.appendChild(svg);
+  const drops = [];
+  const N = 40;
+  for(let i=0;i<N;i++){
+    const line = document.createElementNS(svgNS,'line');
+    line.setAttribute('stroke','rgba(232,184,187,0.35)');
+    line.setAttribute('stroke-width','1.5');
+    svg.appendChild(line);
+    drops.push({
+      x: Math.random()*100,
+      y: Math.random()*100,
+      len: 1.5 + Math.random()*2.5,
+      speed: 1.2 + Math.random()*1.8,
+      el: line
+    });
+  }
+  function animateRain(){
+    drops.forEach(d=>{
+      d.y += d.speed;
+      if(d.y > 105){ d.y = -5; d.x = Math.random()*100; }
+      d.el.setAttribute('x1', d.x+'%');
+      d.el.setAttribute('y1', d.y+'%');
+      d.el.setAttribute('x2', (d.x-0.6)+'%');
+      d.el.setAttribute('y2', (d.y+d.len)+'%');
+    });
+    requestAnimationFrame(animateRain);
+  }
+  animateRain();
+})();
+</script>
+</body>
+</html>
